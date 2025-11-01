@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级点名器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #cbebff 50%, #a1dbff 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c8ef0;
+            margin-bottom: 20px;
+        }
+        .input-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .quick-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .quick-buttons button {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        label {
+            font-size: 18px;
+            color: #333;
+        }
+        input {
+            padding: 10px;
+            border: 2px solid #a1dbff;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+            width: 80px;
+        }
+        button {
+            background-color: #2c8ef0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #1a73e8;
+        }
+        .result-area {
+            margin-top: 25px;
+            padding: 20px;
+            border: 2px dashed #a1dbff;
+            border-radius: 8px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .result-item {
+            background-color: #f0f9ff;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .empty-tip {
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>班级随机点名器</h1>
+        <div class="input-area">
+            <label for="num">点名人数：</label>
+            <input type="number" id="num" min="1" max="79" value="1">
+            <div class="quick-buttons">
+                <button class="quick-btn" data-num="1">抽1人</button>
+                <button class="quick-btn" data-num="2">抽2人</button>
+                <button class="quick-btn" data-num="6">抽6人</button>
+                <button class="quick-btn" data-num="8">抽8人</button>
+            </div>
+            <button id="rollBtn">开始点名</button>
+        </div>
+        <div class="result-area" id="resultArea">
+            <div class="empty-tip">点击“开始点名”或快捷按钮后，结果将显示在这里</div>
+        </div>
+    </div>
+
+    <script>
+        const names = [
+            "白佳昕", "白哲", "曹天翼", "曹雨昕", "曹智优", 
+            "陈昊", "陈星宇", "陈姿优", "崔梦雨", "崔雨飞", 
+            "代哲涵", "董雨露", "段宛辰", "冯珂晗", "高古朔", 
+            "葛含微", "郭思颖", "韩新宇", "侯梦梵", "胡凡凡", 
+            "季佳泽", "李恒", "李嘉萌", "李京筱", "李荣烁", 
+            "李想", "李亚莎", "李一诺", "李越轩", "刘畅", 
+            "刘诗妍", "栾梦森", "罗阳", "吕文淼", "米思润", 
+            "牛雨洋", "潘欣怡", "任孜菡", "石凌睿", "宋龙昊", 
+            "苏欣雅", "孙浩然13", "孙睿豪", "孙兴邦", "铁丁", 
+            "万沁晨", "王丹阳", "王然烨", "王瑞超", "王伟泽", 
+            "王炜彤", "王相阳", "王霄垚", "王新欣", "王雪慧", 
+            "王源禾", "王梓涵", "王梓沫", "魏欣妍", "吴沛仓", 
+            "夏文慧", "杨梦慈", "杨震", "杨智璇", "殷梦瑶", 
+            "尹忆苏", "张鹏翔", "张锡凯", "张晓彤", "张心可", 
+            "张欣怡", "张怡好", "张正康", "张芷寻", "张州璞", 
+            "张子玉", "赵子旺", "郑胜营", "庄凯迪"
+        ];
+
+        const rollBtn = document.getElementById('rollBtn');
+        const numInput = document.getElementById('num');
+        const resultArea = document.getElementById('resultArea');
+        const quickBtns = document.querySelectorAll('.quick-btn');
+
+        quickBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const num = btn.getAttribute('data-num');
+                numInput.value = num;
+                rollCall();
+            });
+        });
+
+        rollBtn.addEventListener('click', rollCall);
+
+        function rollCall() {
+            const num = parseInt(numInput.value);
+            if (isNaN(num) || num <= 0 || num > names.length) {
+                alert('请输入1到' + names.length + '之间的整数');
+                return;
+            }
+
+            resultArea.innerHTML = '';
+
+            for (let i = 0; i < num; i++) {
+                const randomIndex = Math.floor(Math.random() * names.length);
+                const name = names[randomIndex];
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.textContent = `${i + 1}. ${name}`;
+                resultArea.appendChild(resultItem);
+            }
+        }
+    </script>
+</body>
+</html>
